@@ -42,7 +42,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
       )}
 
       <div className='relative z-10'>
-        <p className='text-sm text-white/70'>© 2026 Simpatic. All rights reserved.</p>
+        <p className='text-sm text-white/70'>© 2026 SIMPATIC. All rights reserved.</p>
       </div>
     </div>
   );

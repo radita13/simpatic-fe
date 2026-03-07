@@ -1,16 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { GraduationCap, Users, Eye, EyeOff } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/utils/utils';
 import { UserRole } from '@/types/auth';
-import { useLogin, getRoleById } from '@/hooks/useLogin';
-import { validateLoginCredentials } from '@/validators/login';
+import { loginSchema, LoginFormData } from '@/validators/login';
+import { useLogin } from '@/hooks/auth/useLogin';
 import AuthLayout from '@/components/layouts/auth/AuthLayout';
+import { toast } from 'sonner';
+import Link from 'next/link';
 
 const roles: { id: UserRole; label: string; icon: React.ReactNode }[] = [
   { id: 'student', label: 'Mahasiswa', icon: <GraduationCap className='h-6 w-6' /> },
@@ -20,49 +24,30 @@ const roles: { id: UserRole; label: string; icon: React.ReactNode }[] = [
 export default function LoginForm() {
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
   const [showPassword, setShowPassword] = useState(false);
-  const [credential, setCredential] = useState('');
-  const [password, setPassword] = useState('');
-  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-
-  const { login, isLoading, error } = useLogin({
-    onSuccess: (response) => {
-      console.log('Login successful:', response.user);
-    },
-    onError: (errorMsg) => {
-      console.error('Login failed:', errorMsg);
-    },
+  const { login, isLoading } = useLogin({
+    onError: (msg) => toast.error(msg),
   });
 
-  const currentRole = getRoleById(selectedRole);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
 
   const handleRoleChange = (roleId: UserRole) => {
     setSelectedRole(roleId);
-    setCredential('');
-    setPassword('');
-    setValidationErrors({});
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setValidationErrors({});
-
-    const credentials = {
-      role: selectedRole,
-      credential,
-      password,
-    };
-
-    const validation = validateLoginCredentials(credentials);
-    if (!validation.isValid) {
-      const errorMap: Record<string, string> = {};
-      validation.errors.forEach((err) => {
-        errorMap[err.field] = err.message;
-      });
-      setValidationErrors(errorMap);
-      return;
-    }
-
-    await login(credentials);
+  const onSubmit = async (data: LoginFormData) => {
+    await login(
+      {
+        identifier: data.identifier,
+        password: data.password,
+      },
+      selectedRole,
+    );
   };
 
   return (
@@ -82,7 +67,7 @@ export default function LoginForm() {
             </CardHeader>
 
             <CardContent className='px-0'>
-              <form onSubmit={handleLogin} className='space-y-6'>
+              <form onSubmit={handleSubmit(onSubmit)} className='space-y-6'>
                 <div>
                   <Label className='text-heading-text text-md mb-3 block font-semibold'>
                     Sebagai Apa?
@@ -126,22 +111,21 @@ export default function LoginForm() {
                 </div>
 
                 <div className='space-y-2'>
-                  <Label htmlFor='credential' className='text-heading-text text-sm font-semibold'>
-                    {currentRole.inputLabel}
+                  <Label htmlFor='identifier' className='text-heading-text text-sm font-semibold'>
+                    {selectedRole === 'student' ? 'NIM' : 'NIK'}
                   </Label>
                   <Input
-                    id='credential'
+                    id='identifier'
                     type='text'
-                    value={credential}
-                    onChange={(e) => setCredential(e.target.value)}
-                    placeholder={currentRole.inputPlaceholder}
+                    placeholder={selectedRole === 'student' ? 'Masukkan NIM' : 'Masukkan NIK'}
                     className={cn(
                       'text-heading-text placeholder:text-placeholder-text focus:border-brand-primary focus:ring-brand-primary/20 h-12 w-full rounded-lg border-[#e2e8f0] pr-12',
-                      validationErrors.credential && 'border-destructive focus:border-destructive',
+                      errors.identifier && 'border-destructive focus:border-destructive',
                     )}
+                    {...register('identifier')}
                   />
-                  {validationErrors.credential && (
-                    <p className='text-destructive text-sm'>{validationErrors.credential}</p>
+                  {errors.identifier && (
+                    <p className='text-destructive text-sm'>{errors.identifier.message}</p>
                   )}
                 </div>
 
@@ -153,13 +137,12 @@ export default function LoginForm() {
                     <Input
                       id='password'
                       type={showPassword ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
                       placeholder='Masukkan password'
                       className={cn(
                         'text-heading-text placeholder:text-placeholder-text focus:border-brand-primary focus:ring-brand-primary/20 h-12 w-full rounded-lg border-[#e2e8f0] pr-12',
-                        validationErrors.password && 'border-destructive focus:border-destructive',
+                        errors.password && 'border-destructive focus:border-destructive',
                       )}
+                      {...register('password')}
                     />
                     <button
                       type='button'
@@ -169,28 +152,26 @@ export default function LoginForm() {
                       {showPassword ? <EyeOff className='h-5 w-5' /> : <Eye className='h-5 w-5' />}
                     </button>
                   </div>
-                  {validationErrors.password && (
-                    <p className='text-destructive text-sm'>{validationErrors.password}</p>
+                  {errors.password && (
+                    <p className='text-destructive text-sm'>{errors.password.message}</p>
                   )}
                 </div>
 
                 <div className='flex justify-end'>
-                  <a
-                    href='#'
+                  <Link
+                    href='/auth/forgot-password'
                     className='text-brand-primary hover:text-body-text text-sm font-semibold transition-colors'
                   >
-                    Forgot Password?
-                  </a>
+                    Lupa Password?
+                  </Link>
                 </div>
-
-                {error && <p className='text-destructive text-sm'>{error}</p>}
 
                 <Button
                   type='submit'
                   disabled={isLoading}
                   className='bg-brand-primary shadow-brand-primary/25 hover:bg-brand-primary/80 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold text-white shadow-lg transition-all duration-200 disabled:opacity-50'
                 >
-                  {isLoading ? 'Logging in...' : 'Login'}
+                  {isLoading ? 'Memasuki...' : 'Masuk'}
                 </Button>
               </form>
             </CardContent>

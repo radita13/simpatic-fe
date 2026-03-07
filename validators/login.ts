@@ -1,46 +1,31 @@
-import { LoginCredentials } from '@/types/auth';
+import { z } from 'zod';
 
-export interface ValidationError {
-  field: string;
-  message: string;
-}
+export const loginSchema = z.object({
+  identifier: z
+    .string()
+    .min(1, 'Identifier wajib diisi')
+    .min(3, 'Identifier minimal 3 karakter'),
+  password: z
+    .string()
+    .min(1, 'Password wajib diisi')
+    .min(6, 'Password minimal 6 karakter'),
+});
 
-export interface ValidationResult {
-  isValid: boolean;
-  errors: ValidationError[];
-}
+export type LoginFormData = z.infer<typeof loginSchema>;
 
-export function validateLoginCredentials(credentials: Partial<LoginCredentials>): ValidationResult {
-  const errors: ValidationError[] = [];
+export const changePasswordSchema = z.object({
+  oldPassword: z
+    .string()
+    .min(1, 'Password lama wajib diisi')
+    .min(6, 'Password minimal 6 karakter'),
+  newPassword: z
+    .string()
+    .min(1, 'Password baru wajib diisi')
+    .min(6, 'Password baru minimal 6 karakter'),
+  confirmPassword: z.string().min(1, 'Konfirmasi password wajib diisi'),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: 'Password baru tidak cocok',
+  path: ['confirmPassword'],
+});
 
-  if (!credentials.role) {
-    errors.push({ field: 'role', message: 'Role is required' });
-  } else if (!['student', 'lecturer', 'admin'].includes(credentials.role)) {
-    errors.push({ field: 'role', message: 'Invalid role' });
-  }
-
-  if (!credentials.credential || credentials.credential.trim() === '') {
-    errors.push({ field: 'credential', message: 'Credential is required' });
-  } else if (credentials.credential.length < 5) {
-    errors.push({ field: 'credential', message: 'Credential must be at least 5 characters' });
-  }
-
-  if (!credentials.password || credentials.password.trim() === '') {
-    errors.push({ field: 'password', message: 'Password is required' });
-  } else if (credentials.password.length < 6) {
-    errors.push({ field: 'password', message: 'Password must be at least 6 characters' });
-  }
-
-  return {
-    isValid: errors.length === 0,
-    errors,
-  };
-}
-
-export function validateNIM(nim: string): boolean {
-  return /^[0-9]{8,10}$/.test(nim);
-}
-
-export function validateNIK(nik: string): boolean {
-  return /^[0-9]{16}$/.test(nik);
-}
+export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;

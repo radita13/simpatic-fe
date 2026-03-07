@@ -6,11 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Eye, EyeOff } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { UserRole } from '@/types/auth';
-import { useLogin, getRoleById } from '@/hooks/useLogin';
-import { validateLoginCredentials } from '@/validators/login';
+import { cn } from '@/lib/utils/utils';
+import { useLogin } from '@/hooks/auth/useLogin';
+import { loginSchema } from '@/validators/login';
 import AuthLayout from '@/components/layouts/auth/AuthLayout';
+import Link from 'next/link';
 
 export default function AdminLoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,37 +19,37 @@ export default function AdminLoginForm() {
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
 
   const { login, isLoading, error } = useLogin({
-    onSuccess: (response) => {
-      console.log('Admin login successful:', response.user);
+    onSuccess: () => {
+      console.log('Admin login successful');
     },
     onError: (errorMsg) => {
       console.error('Admin login failed:', errorMsg);
     },
   });
 
-  const currentRole = getRoleById('admin');
+  const currentRole = { inputLabel: 'Email', inputPlaceholder: 'Masukkan email' };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setValidationErrors({});
 
-    const credentials = {
-      role: 'admin' as UserRole,
-      credential,
-      password,
-    };
+    const validation = loginSchema.safeParse({ identifier: credential, password });
 
-    const validation = validateLoginCredentials(credentials);
-    if (!validation.isValid) {
+    if (!validation.success) {
       const errorMap: Record<string, string> = {};
-      validation.errors.forEach((err) => {
-        errorMap[err.field] = err.message;
+      validation.error.issues.forEach((err) => {
+        errorMap[err.path[0] as string] = err.message;
       });
       setValidationErrors(errorMap);
       return;
     }
 
-    await login(credentials);
+    const credentials = {
+      identifier: credential,
+      password,
+    };
+
+    await login(credentials, 'admin');
   };
 
   return (
@@ -120,12 +120,12 @@ export default function AdminLoginForm() {
                 </div>
 
                 <div className='flex justify-end'>
-                  <a
-                    href='#'
+                  <Link
+                    href='/auth/admin/forgot-password'
                     className='text-brand-primary hover:text-body-text text-sm font-semibold transition-colors'
                   >
-                    Forgot Password?
-                  </a>
+                    Lupa Password?
+                  </Link>
                 </div>
 
                 {error && <p className='text-destructive text-sm'>{error}</p>}

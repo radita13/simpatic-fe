@@ -1,25 +1,42 @@
 export type UserRole = 'student' | 'lecturer' | 'admin';
 
 export interface LoginCredentials {
-  role: UserRole;
-  credential: string;
+  identifier: string;
   password: string;
 }
 
-export interface AuthUser {
-  id: string;
-  role: UserRole;
+export interface AuthProfile {
+  id: number;
   name: string;
-  email: string;
   nim?: string;
   nik?: string;
+}
+
+export interface AuthUser {
+  id: number;
+  email: string;
+  role: UserRole;
+  profile: AuthProfile;
 }
 
 export interface AuthResponse {
   success: boolean;
   message: string;
-  user?: AuthUser;
-  token?: string;
+  data?: {
+    user: AuthUser;
+  };
+}
+
+export interface MeResponse {
+  success: boolean;
+  data?: {
+    user: AuthUser;
+  };
+}
+
+export interface ChangePasswordCredentials {
+  oldPassword: string;
+  newPassword: string;
 }
 
 export interface Role {

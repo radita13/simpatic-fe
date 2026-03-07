@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Lexend } from 'next/font/google';
 import './globals.css';
+import { Providers } from './providers';
+import { Toaster } from '@/components/ui/sonner';
 
 const lexend = Lexend({
   variable: '--font-lexend',
@@ -23,8 +25,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en'>
-      <body className={`${lexend.variable} font-sans antialiased`}>{children}</body>
+    <html>
+      <body className={`${lexend.variable} overflow-x-hidden font-sans antialiased`}>
+        <Providers>{children}</Providers>
+        <Toaster position='top-center' richColors />
+      </body>
     </html>
   );
 }
