@@ -23,11 +23,11 @@ export function useForgotPassword({ role }: UseForgotPasswordOptions) {
       // TODO: Implement actual API logic
       console.log('Reset password request for:', data.email);
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      
+
       toast.success(
         role === 'admin'
           ? 'Jika email terdaftar, instruksi reset password admin akan dikirimkan.'
-          : 'Jika email terdaftar, instruksi reset password akan dikirimkan.'
+          : 'Jika email terdaftar, instruksi reset password akan dikirimkan.',
       );
 
       const redirectPath =
@@ -36,7 +36,7 @@ export function useForgotPassword({ role }: UseForgotPasswordOptions) {
           : `/auth/forgot-password/otp?email=${encodeURIComponent(data.email)}&role=${role}`;
 
       router.push(redirectPath);
-    } catch (error) {
+    } catch {
       toast.error('Gagal mengirim permintaan reset password. Silakan coba lagi.');
     } finally {
       setIsLoading(false);

@@ -28,7 +28,8 @@ export function ProtectedRoute({
       }
 
       if (allowedRoles && user && !hasRole(user, allowedRoles)) {
-        const rolePath = user.role === 'admin' ? '/admin' : user.role === 'lecturer' ? '/dosen' : '/mahasiswa';
+        const rolePath =
+          user.role === 'admin' ? '/admin' : user.role === 'lecturer' ? '/dosen' : '/mahasiswa';
         router.push(rolePath);
       }
     }
@@ -37,7 +38,7 @@ export function ProtectedRoute({
   if (isLoading) {
     return (
       <div className='flex h-screen w-full items-center justify-center'>
-        <Loader2 className='h-8 w-8 animate-spin text-brand-primary' />
+        <Loader2 className='text-brand-primary h-8 w-8 animate-spin' />
       </div>
     );
   }

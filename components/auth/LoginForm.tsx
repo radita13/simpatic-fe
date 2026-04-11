@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { GraduationCap, Users, Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils/utils';
 import { UserRole } from '@/types/auth';
-import { loginSchema, LoginFormData } from '@/validators/login';
+import { loginSchema, LoginFormData } from '@/validators/auth';
 import { useLogin } from '@/hooks/auth/useLogin';
 import AuthLayout from '@/components/layouts/auth/AuthLayout';
 import { toast } from 'sonner';

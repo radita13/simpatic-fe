@@ -21,7 +21,7 @@ export function useResetPassword({ email, role }: UseResetPasswordOptions) {
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  const onSubmit = async (data: ResetPasswordFormData) => {
+  const onSubmit = async (_data: ResetPasswordFormData) => {
     setIsLoading(true);
     try {
       console.log('Resetting password for:', email);
@@ -36,7 +36,7 @@ export function useResetPassword({ email, role }: UseResetPasswordOptions) {
             : '/auth/login';
 
       router.push(returnPath);
-    } catch (error) {
+    } catch {
       toast.error('Gagal memperbarui password. Silakan coba lagi.');
     } finally {
       setIsLoading(false);

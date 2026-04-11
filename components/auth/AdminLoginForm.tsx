@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils/utils';
 import { useLogin } from '@/hooks/auth/useLogin';
-import { loginSchema } from '@/validators/login';
+import { loginSchema } from '@/validators/auth';
 import AuthLayout from '@/components/layouts/auth/AuthLayout';
 import Link from 'next/link';
 

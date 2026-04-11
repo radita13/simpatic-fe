@@ -2,7 +2,9 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { AuthUser, UserRole } from '@/types/auth';
-import { getMe, logout as authLogout } from '@/services/auth';
+import { logout as authLogout } from '@/services/auth/auth.service';
+import { getSessionUser } from '@/app/actions/auth';
+import { clearAuthCookie } from '@/app/actions/authCookies';
 import { useIdleTimeout } from '@/hooks/auth/useIdleTimeout';
 import { toast } from 'sonner';
 import { useRouter, usePathname } from 'next/navigation';
@@ -12,7 +14,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (user: AuthUser) => void;
-  logout: () => Promise<void>;
+  logout: (isAutoLogout?: boolean, redirectPath?: string) => Promise<void>;
   checkAuth: () => Promise<void>;
 }
 
@@ -26,9 +28,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const checkAuth = async () => {
     try {
-      const response = await getMe();
-      if (response.success && response.data?.user) {
-        setUser(response.data.user);
+      const userPayload = await getSessionUser();
+      if (userPayload) {
+        setUser(userPayload);
       } else {
         setUser(null);
       }
@@ -47,24 +49,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(userData);
   };
 
-  const logout = async (isAutoLogout = false) => {
-    await authLogout();
-    setUser(null);
-    if (!isAutoLogout) {
-      router.push('/');
-    }
-  };
+  const logout = useCallback(
+    async (isAutoLogout = false, redirectPath = '/') => {
+      await authLogout();
+      await clearAuthCookie();
+      setUser(null);
+      if (!isAutoLogout) {
+        router.push(redirectPath);
+      }
+    },
+    [router],
+  );
 
   const handleIdle = useCallback(async () => {
     // Only logout if the user is authenticated and not on the login page
     if (user && pathname !== '/') {
+      const redirectPath = user.role === 'admin' ? '/auth/admin/login' : '/auth/login';
       await logout(true);
       toast.info('Sesi Anda telah berakhir karena tidak ada aktivitas selama 1 jam.', {
         duration: 5000,
       });
-      router.push('/');
+      router.push(redirectPath);
     }
-  }, [user, pathname]); // Intentionally not including router to prevent re-creation loops
+  }, [user, pathname, router, logout]);
 
   // 1 Hour in milliseconds
   const IDLE_TIME = 60 * 60 * 1000;

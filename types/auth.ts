@@ -6,14 +6,14 @@ export interface LoginCredentials {
 }
 
 export interface AuthProfile {
-  id: number;
+  id: string;
   name: string;
   nim?: string;
   nik?: string;
 }
 
 export interface AuthUser {
-  id: number;
+  id: string;
   email: string;
   role: UserRole;
   profile: AuthProfile;
@@ -22,16 +22,17 @@ export interface AuthUser {
 export interface AuthResponse {
   success: boolean;
   message: string;
-  data?: {
-    user: AuthUser;
+  data?: Partial<AuthUser> & {
+    accessToken?: string;
+    refreshToken?: string;
+    'user-id'?: string;
+    name?: string;
   };
 }
 
 export interface MeResponse {
   success: boolean;
-  data?: {
-    user: AuthUser;
-  };
+  data?: AuthUser;
 }
 
 export interface ChangePasswordCredentials {

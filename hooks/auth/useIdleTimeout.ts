@@ -24,14 +24,7 @@ export function useIdleTimeout({ onIdle, idleTime }: UseIdleTimeoutOptions) {
     handleTimer();
 
     // Events that reset the timer
-    const events = [
-      'mousemove',
-      'keydown',
-      'wheel',
-      'mousedown',
-      'touchstart',
-      'touchmove',
-    ];
+    const events = ['mousemove', 'keydown', 'wheel', 'mousedown', 'touchstart', 'touchmove'];
 
     const resetTimer = () => handleTimer();
 

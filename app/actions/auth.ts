@@ -1,6 +1,10 @@
 'use server';
 
-import { requireAuth } from '@/lib/dal/auth';
+import { requireAuth, getCurrentUser } from '@/lib/dal/auth';
+
+export async function getSessionUser() {
+  return await getCurrentUser();
+}
 
 export async function protectedServerAction() {
   const user = await requireAuth();

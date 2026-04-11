@@ -1,8 +1,13 @@
-import { LoginCredentials, AuthResponse, MeResponse, ChangePasswordCredentials } from '@/types/auth';
+import {
+  LoginCredentials,
+  AuthResponse,
+  MeResponse,
+  ChangePasswordCredentials,
+} from '@/types/auth';
 
 const getBaseUrl = () => {
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  return 'http://localhost:3000';
+  return 'http://localhost:5000';
 };
 
 const API_BASE_URL = `${getBaseUrl()}/api/auth`;
@@ -19,7 +24,7 @@ export async function login(credentials: LoginCredentials): Promise<AuthResponse
     });
 
     const data = await response.json();
-    
+
     if (!response.ok) {
       return {
         success: false,
@@ -75,7 +80,9 @@ export async function getMe(): Promise<MeResponse> {
   }
 }
 
-export async function changePassword(credentials: ChangePasswordCredentials): Promise<{ success: boolean; message: string }> {
+export async function changePassword(
+  credentials: ChangePasswordCredentials,
+): Promise<{ success: boolean; message: string }> {
   try {
     const response = await fetch(`${API_BASE_URL}/change-password`, {
       method: 'POST',

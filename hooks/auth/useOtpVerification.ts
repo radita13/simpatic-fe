@@ -91,7 +91,7 @@ export function useOtpVerification({ email, role }: UseOtpVerificationOptions) {
           : `/auth/forgot-password/reset?email=${encodeURIComponent(email)}&role=${role}`;
 
       router.push(resetPath);
-    } catch (error) {
+    } catch {
       toast.error('Kode OTP tidak valid atau telah kadaluarsa.');
     } finally {
       setIsLoading(false);

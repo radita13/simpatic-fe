@@ -1,0 +1,33 @@
+{
+  "success": true,
+  "message": "Lecturers retrieved",
+  "data": {
+    "data": [
+      {
+        "id": "a5b94180-05d7-4aed-811e-3320e003a048",
+        "email": "deankt@univesity.com",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$xo9haKG99D/sLkCPPJ9ZIg$Z4wvsCnpyLuPPVgj4CMHmo+3FonI6s8aPSbVBC4Sqj4",
+        "role": "LECTURER",
+        "status": "ACTIVE",
+        "createdAt": "2026-03-21T22:25:10.585Z",
+        "updatedAt": "2026-03-21T22:25:10.585Z",
+        "deletedAt": null,
+        "lecturer": {
+          "id": "af3f0e87-9aad-4d50-ac1a-406072abe12a",
+          "userId": "a5b94180-05d7-4aed-811e-3320e003a048",
+          "lecturerCode": "9823748932",
+          "name": "DeanKT",
+          "createdAt": "2026-03-21T22:25:10.585Z",
+          "updatedAt": "2026-03-21T22:25:10.585Z",
+          "deletedAt": null
+        }
+      }
+    ],
+    "meta": {
+      "totalItems": 1,
+      "totalPages": 1,
+      "currentPage": 1,
+      "limit": 10
+    }
+  }
+}

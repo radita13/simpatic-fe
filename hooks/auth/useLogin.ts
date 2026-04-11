@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { LoginCredentials, UserRole } from '@/types/auth';
-import { login as authLogin, logout as authLogout } from '@/services/auth';
+import { LoginCredentials, UserRole, AuthUser } from '@/types/auth';
+import { login as authLogin, logout as authLogout } from '@/services/auth/auth.service';
+import { setAuthCookie } from '@/app/actions/authCookies';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -24,8 +25,8 @@ export function useLogin(options?: UseLoginOptions) {
     try {
       const result = await authLogin(credentials);
 
-      if (result.success && result.data?.user) {
-        const role = result.data.user.role;
+      if (result.success && result.data) {
+        const role = String(result.data.role).toLowerCase() as UserRole;
         if (expectedRole && role !== expectedRole) {
           await authLogout();
           const message = 'Kredensial tidak valid.';
@@ -34,9 +35,23 @@ export function useLogin(options?: UseLoginOptions) {
           return { success: false, message };
         }
 
-        setAuthUser(result.data.user);
+        if (result.data.accessToken) {
+          await setAuthCookie(result.data.accessToken);
+        }
+
+        const loggedInUser: AuthUser = {
+          id: result.data['user-id']?.toString() || '',
+          email: result.data.email || '',
+          role: role,
+          profile: {
+            id: result.data['user-id']?.toString() || '',
+            name: result.data.name || '',
+          },
+        };
+
+        setAuthUser(loggedInUser);
         options?.onSuccess?.();
-        
+
         if (role === 'admin') {
           router.replace('/dashboard/admin');
         } else if (role === 'lecturer') {
@@ -44,7 +59,7 @@ export function useLogin(options?: UseLoginOptions) {
         } else {
           router.replace('/dashboard/mahasiswa');
         }
-        
+
         return result;
       } else {
         setError(result.message);
