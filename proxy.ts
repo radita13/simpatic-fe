@@ -112,7 +112,7 @@ export async function proxy(request: NextRequest) {
       let dashboardPath = '/';
       if (role === 'admin') dashboardPath = '/dashboard/admin';
       if (role === 'lecturer') dashboardPath = '/dashboard/dosen';
-      if (role === 'student') dashboardPath = '/dashboard/mahasiswa';
+      if (role === 'student') dashboardPath = '/dashboard/students';
 
       const redirectRes = NextResponse.redirect(new URL(dashboardPath, request.url));
       if (newAccessToken) {
@@ -155,8 +155,8 @@ export async function proxy(request: NextRequest) {
       if (newAccessToken) r.cookies.set('token', newAccessToken, { httpOnly: true, path: '/' });
       return r;
     }
-    if (role === 'student' && !pathname.startsWith('/dashboard/mahasiswa')) {
-      const r = NextResponse.redirect(new URL('/dashboard/mahasiswa', request.url));
+    if (role === 'student' && !pathname.startsWith('/dashboard/students')) {
+      const r = NextResponse.redirect(new URL('/dashboard/students', request.url));
       if (newAccessToken) r.cookies.set('token', newAccessToken, { httpOnly: true, path: '/' });
       return r;
     }

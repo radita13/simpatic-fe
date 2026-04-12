@@ -21,7 +21,7 @@ export default function Navbar() {
 
   const dashboardUrl =
     user?.role === 'student'
-      ? '/dashboard/mahasiswa'
+      ? '/dashboard/students'
       : user?.role === 'lecturer'
         ? '/dashboard/dosen'
         : '/dashboard/admin';
@@ -177,7 +177,7 @@ export default function Navbar() {
                     <LayoutDashboard className='mr-3 h-5 w-5 text-gray-400' />
                     Dashboard{' '}
                     {user?.role === 'student'
-                      ? 'Mahasiswa'
+                      ? 'Student'
                       : user?.role === 'lecturer'
                         ? 'Dosen'
                         : 'Admin'}

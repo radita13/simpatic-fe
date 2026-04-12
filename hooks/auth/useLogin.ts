@@ -57,7 +57,7 @@ export function useLogin(options?: UseLoginOptions) {
         } else if (role === 'lecturer') {
           router.replace('/dashboard/dosen');
         } else {
-          router.replace('/dashboard/mahasiswa');
+          router.replace('/dashboard/students');
         }
 
         return result;

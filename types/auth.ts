@@ -46,3 +46,9 @@ export interface Role {
   inputLabel: string;
   inputPlaceholder: string;
 }
+
+export interface ActionResponse<T = unknown> {
+  success: boolean;
+  message: string;
+  data?: T;
+}

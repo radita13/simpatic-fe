@@ -99,3 +99,26 @@ export async function assignClassToOfferingService(
     throw error;
   }
 }
+
+export async function removeLecturerFromOfferingService(
+  token: string,
+  offeringId: string,
+  lecturerId: string
+) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/${offeringId}/lecturers/${lecturerId}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const json = await response.json();
+    if (!response.ok) throw new Error(json.message || 'Gagal menghapus penugasan dosen');
+    return json.data;
+  } catch (error) {
+    console.error('removeLecturer error:', error);
+    throw error;
+  }
+}

@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { 
   createCourseOfferingService, 
   assignLecturerToOfferingService, 
-  assignClassToOfferingService 
+  assignClassToOfferingService,
+  removeLecturerFromOfferingService
 } from '@/services/admin/course-offering.service';
 
 export function useCourseOffering() {
@@ -51,6 +52,18 @@ export function useCourseOffering() {
     });
   };
 
+  const removeLecturer = async (token: string, offeringId: string, lecturerId: string) => {
+    startTransition(async () => {
+      try {
+        await removeLecturerFromOfferingService(token, offeringId, lecturerId);
+        toast.success('Dosen berhasil dihapus dari tim');
+        router.refresh();
+      } catch (error: unknown) {
+        toast.error(error instanceof Error ? error.message : 'Gagal menghapus dosen');
+      }
+    });
+  };
+
   return {
     open,
     setOpen,
@@ -58,5 +71,6 @@ export function useCourseOffering() {
     createOffering,
     assignLecturer,
     assignClass,
+    removeLecturer,
   };
 }

@@ -31,7 +31,6 @@ export interface CourseFormData {
 }
 
 export interface LecturerCourseOffering {
-  id: string;
   lecturerId: string;
   courseOfferingId: string;
   isPic: boolean;
@@ -39,7 +38,6 @@ export interface LecturerCourseOffering {
 }
 
 export interface CourseOfferingClass {
-  id: string;
   classId: string;
   courseOfferingId: string;
   class: {

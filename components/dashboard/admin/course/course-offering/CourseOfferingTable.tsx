@@ -55,7 +55,7 @@ export default function CourseOfferingTable({
             <tr className='border-b border-slate-200 bg-slate-50/50'>
               <th className='px-6 py-4 font-black tracking-widest text-slate-700'>Mata Kuliah</th>
               <th className='px-6 py-4 font-black tracking-widest text-slate-700'>Periode</th>
-              <th className='px-6 py-4 font-black tracking-widest text-slate-700'>PIC (Dosen)</th>
+              <th className='px-6 py-4 font-black tracking-widest text-slate-700'>Dosen Pengampu</th>
               <th className='px-6 py-4 font-black tracking-widest text-slate-700'>Kelas</th>
               <th className='px-6 py-4 text-center font-black tracking-widest text-slate-700'>
                 Aksi
@@ -65,12 +65,14 @@ export default function CourseOfferingTable({
           <tbody className='divide-y divide-slate-100'>
             {data.map((item) => {
               const pic = item.lecturerAssignments.find((a) => a.isPic)?.lecturer;
+              const teamCount = item.lecturerAssignments.length;
 
               return (
                 <TableRowItem
                   key={item.id}
                   item={item}
                   pic={pic}
+                  teamCount={teamCount}
                   onAssignLecturer={onAssignLecturer}
                   onAssignClass={onAssignClass}
                 />
@@ -86,11 +88,13 @@ export default function CourseOfferingTable({
 function TableRowItem({
   item,
   pic,
+  teamCount,
   onAssignLecturer,
   onAssignClass,
 }: {
   item: CourseOffering;
   pic: Lecturer | undefined;
+  teamCount: number;
   onAssignLecturer: (offering: CourseOffering) => void;
   onAssignClass: (offering: CourseOffering) => void;
 }) {
@@ -119,16 +123,34 @@ function TableRowItem({
               <UserIcon className='size-4' />
             </div>
             <div className='flex flex-col'>
-              <span className='text-sm font-bold text-slate-900'>{pic.name}</span>
+              <div className='flex items-center gap-1.5'>
+                <span className='text-sm font-bold text-slate-900'>{pic.name}</span>
+                {teamCount > 1 && (
+                  <span className='inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500 uppercase'>
+                    +{teamCount - 1} lainya
+                  </span>
+                )}
+              </div>
               <span className='text-[10px] font-black text-slate-400 uppercase'>
-                {pic.lecturerCode}
+                {pic.lecturerCode} (PIC)
               </span>
             </div>
           </div>
         ) : (
-          <span className='rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-black tracking-tighter text-amber-600 uppercase'>
-            Belum Ada PIC
-          </span>
+          <div className='flex items-center gap-2'>
+             {teamCount > 0 ? (
+                <div className='flex items-center gap-2'>
+                   <div className='flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-400'>
+                    <UsersIcon className='size-4' />
+                  </div>
+                  <span className='text-xs font-bold text-slate-600 uppercase'>{teamCount} Dosen Terdaftar</span>
+                </div>
+             ) : (
+                <span className='rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-black tracking-tighter text-amber-600 uppercase'>
+                  Belum Ada Dosen
+                </span>
+             )}
+          </div>
         )}
       </td>
       <td className='px-6 py-4'>
@@ -136,7 +158,7 @@ function TableRowItem({
           {item.courseClasses.length > 0 ? (
             item.courseClasses.map((cc) => (
               <span
-                key={`class-${cc.id}`}
+                key={`cc-${cc.courseOfferingId}-${cc.classId}`}
                 className='rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-600 uppercase italic transition-colors hover:bg-slate-200'
               >
                 {cc.class.name}
